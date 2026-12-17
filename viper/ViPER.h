@@ -106,6 +106,8 @@ private:
     float frame_scale_;
     float left_pan_;
     float right_pan_;
+    float left_gain_ = 1.0f;
+    float right_gain_ = 1.0f;
 
     // Effects
     AdaptiveBuffer adaptive_buffer_;

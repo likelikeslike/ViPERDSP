@@ -20,6 +20,8 @@ constexpr int kParamSetFullParams = 0x10102;
 constexpr int kParamMasterLimiterThreshold = 0x10110;
 constexpr int kParamMasterLimiterOutputVolume = 0x10111;
 constexpr int kParamMasterLimiterChannelPan = 0x10112;
+constexpr int kParamMasterLimiterLeftGain = 0x10113;
+constexpr int kParamMasterLimiterRightGain = 0x10114;
 
 constexpr int kParamPlaybackGainControlEnable = 0x10120;
 constexpr int kParamPlaybackGainControlStrength = 0x10121;
@@ -202,10 +204,13 @@ struct MasterLimiterParams {
     float threshold = 1.0f;     // linear limiter gate, 0.3..1
     float output_volume = 1.0f; // linear output scale, 0.01..2
     float channel_pan = 0.0f;   // -1..1
+    float left_gain = 1.0f;     // linear left-channel scale, 0.01..2
+    float right_gain = 1.0f;    // linear right-channel scale, 0.01..2
 
     bool operator==(const MasterLimiterParams &other) const {
         return threshold == other.threshold && output_volume == other.output_volume
-               && channel_pan == other.channel_pan;
+               && channel_pan == other.channel_pan && left_gain == other.left_gain
+               && right_gain == other.right_gain;
     }
 };
 

@@ -3,18 +3,9 @@
 #include "../include/log.h"
 #include "constants.h"
 #include "utils/Crc32.h"
-#include <type_traits>
+#include <cmath>
 
 using namespace viper::params;
-
-template <typename T>
-bool BitEqual(const T &a, const T &b) {
-    static_assert(
-        std::is_trivially_copyable_v<T>,
-        "ViPERParams sub-structs must be trivially copyable"
-    );
-    return std::memcmp(&a, &b, sizeof(T)) == 0;
-}
 
 constexpr uint32_t kKernelChunkFloats = 2046;
 
@@ -206,8 +197,10 @@ void ViPER::Process(std::vector<float> &buffer, const uint32_t size) {
             adaptive_buffer_.ScaleFrames(frame_scale_);
         }
 
-        if (left_pan_ < 1.0 || right_pan_ < 1.0) {
-            adaptive_buffer_.PanFrames(left_pan_, right_pan_);
+        const float left_scale = left_pan_ * left_gain_;
+        const float right_scale = right_pan_ * right_gain_;
+        if (left_scale != 1.0f || right_scale != 1.0f) {
+            adaptive_buffer_.PanFrames(left_scale, right_scale);
         }
 
         for (uint32_t i = 0; i < tmp_buf_size * 2; i += 2) {
@@ -291,6 +284,18 @@ bool ViPER::DispatchParamValue(const int param, const viper::ParamValue &value) 
                 left_pan_ = 1.0f - value.float_value;
                 right_pan_ = 1.0f;
             }
+            break;
+        }
+        case kParamMasterLimiterLeftGain: {
+            if (!require_float()) return false;
+            VIPER_LOGD("Master Limiter: left_gain=%f", value.float_value);
+            left_gain_ = value.float_value;
+            break;
+        }
+        case kParamMasterLimiterRightGain: {
+            if (!require_float()) return false;
+            VIPER_LOGD("Master Limiter: right_gain=%f", value.float_value);
+            right_gain_ = value.float_value;
             break;
         }
 
@@ -1280,6 +1285,8 @@ void ViPER::ApplyMasterLimiter(const viper::MasterLimiterParams &p) {
         left_pan_ = 1.0f - p.channel_pan;
         right_pan_ = 1.0f;
     }
+    left_gain_ = p.left_gain;
+    right_gain_ = p.right_gain;
     last_applied_.master_limiter = p;
 }
 
